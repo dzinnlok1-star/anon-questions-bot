@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Платежи — Anon Bot Admin{% endblock %}
+{% block content %}
+<h1>💳 Платежи <span class="muted small">всего: {{ total }}</span></h1>
+
+<table class="table">
+  <thead><tr>
+    <th>#</th><th>Пользователь</th><th>Провайдер</th><th>Тариф</th><th>Сумма</th><th>Валюта</th><th>Статус</th><th>External ID</th><th>Создан</th>
+  </tr></thead>
+  <tbody>
+  {% for p in payments %}
+    {% set u = users_map.get(p.user_id) %}
+    <tr>
+      <td><code>{{ p.id }}</code></td>
+      <td>
+        {% if u %}<code>{{ u.telegram_id }}</code>{% if u.username %}<br>@{{ u.username }}{% endif %}
+        {% else %}—{% endif %}
+      </td>
+      <td>{{ p.provider }}</td>
+      <td><code>{{ p.tariff_code }}</code></td>
+      <td>{{ p.amount }}</td>
+      <td>{{ p.currency }}</td>
+      <td class="status-{{ p.status }}">{{ p.status }}</td>
+      <td class="muted small">{{ p.external_id or '—' }}</td>
+      <td class="muted small">{{ p.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="9" class="muted center">Пусто</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% if pages > 1 %}
+<nav class="pager">
+  {% for p in range(1, pages + 1) %}
+    {% if p == page %}
+      <span class="page current">{{ p }}</span>
+    {% else %}
+      <a class="page" href="/payments?page={{ p }}">{{ p }}</a>
+    {% endif %}
+  {% endfor %}
+</nav>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,26 @@
+services:
+  bot:
+    build: .
+    container_name: anon-questions-bot
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./data:/app/data
+    ports:
+      - "${ADMIN_WEB_PORT:-8080}:${ADMIN_WEB_PORT:-8080}"
+    # Если используете Postgres, раскомментируйте:
+    # depends_on:
+    #   - postgres
+
+  # Раскомментируйте, если хотите Postgres вместо SQLite.
+  # Не забудьте поменять DATABASE_URL в .env
+  # postgres:
+  #   image: postgres:16-alpine
+  #   container_name: anon-questions-bot-db
+  #   restart: unless-stopped
+  #   environment:
+  #     POSTGRES_USER: bot
+  #     POSTGRES_PASSWORD: botpass
+  #     POSTGRES_DB: anon_bot
+  #   volumes:
+  #     - ./data/pg:/var/lib/postgresql/data

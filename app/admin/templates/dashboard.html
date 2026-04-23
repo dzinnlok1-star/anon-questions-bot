@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Статистика — Anon Bot Admin{% endblock %}
+{% block content %}
+<h1>📊 Статистика</h1>
+
+<div class="cards">
+  <div class="card"><div class="card-num">{{ total_users }}</div><div class="card-label">Всего пользователей</div></div>
+  <div class="card"><div class="card-num">{{ active_24h }}</div><div class="card-label">Активных за 24ч</div></div>
+  <div class="card"><div class="card-num">{{ active_7d }}</div><div class="card-label">Активных за 7д</div></div>
+  <div class="card"><div class="card-num">{{ premium }}</div><div class="card-label">С подпиской</div></div>
+  <div class="card"><div class="card-num">{{ questions }}</div><div class="card-label">Вопросов всего</div></div>
+  <div class="card"><div class="card-num">{{ stars_rev }} ⭐</div><div class="card-label">Доход в Stars</div></div>
+  <div class="card"><div class="card-num">{{ rub_rev }} ₽</div><div class="card-label">Доход в рублях</div></div>
+</div>
+
+<h2>💎 Тарифы</h2>
+<table class="table">
+  <thead><tr>
+    <th>Код</th><th>Название</th><th>Дней</th><th>Безлимит вопросов</th><th>Раскрытий</th><th>Без рекламы</th><th>⭐</th><th>₽</th>
+  </tr></thead>
+  <tbody>
+  {% for t in tariffs %}
+    <tr>
+      <td><code>{{ t.code }}</code></td>
+      <td>{{ t.title }}</td>
+      <td>{{ t.days if t.days else '—' }}</td>
+      <td>{{ 'да' if t.questions_per_day == -1 else ('нет' if t.questions_per_day == 0 else t.questions_per_day) }}</td>
+      <td>{{ '∞' if t.reveals == -1 else t.reveals }}</td>
+      <td>{{ 'да' if t.no_ads else 'нет' }}</td>
+      <td>{{ t.price_stars }}</td>
+      <td>{{ t.price_rub }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

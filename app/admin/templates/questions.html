@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Вопросы — Anon Bot Admin{% endblock %}
+{% block content %}
+<h1>💬 Вопросы <span class="muted small">всего: {{ total }}</span></h1>
+
+<table class="table">
+  <thead><tr>
+    <th>#</th><th>От</th><th>Кому</th><th>Текст</th><th>Ответ</th><th>Статус</th><th>Создан</th>
+  </tr></thead>
+  <tbody>
+  {% for q in questions %}
+    {% set sender = users_map.get(q.sender_id) %}
+    {% set recipient = users_map.get(q.recipient_id) %}
+    <tr class="{% if q.is_deleted %}row-deleted{% endif %}">
+      <td><code>{{ q.id }}</code></td>
+      <td>{% if sender %}<code>{{ sender.telegram_id }}</code><br>{% if sender.username %}@{{ sender.username }}{% endif %}{% else %}—{% endif %}</td>
+      <td>{% if recipient %}<code>{{ recipient.telegram_id }}</code><br>{% if recipient.username %}@{{ recipient.username }}{% endif %}{% else %}—{% endif %}</td>
+      <td class="wrap">{{ q.text[:300] }}{% if q.text|length > 300 %}…{% endif %}</td>
+      <td class="wrap">{% if q.reply_text %}{{ q.reply_text[:200] }}{% if q.reply_text|length > 200 %}…{% endif %}{% else %}<span class="muted">—</span>{% endif %}</td>
+      <td>
+        {% if q.is_deleted %}🗑 удалён
+        {% elif q.reply_text %}✅ отвечен
+        {% elif q.is_revealed %}🔓 раскрыт
+        {% else %}🆕 без ответа
+        {% endif %}
+      </td>
+      <td class="muted small">{{ q.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="muted center">Пусто</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% if pages > 1 %}
+<nav class="pager">
+  {% for p in range(1, pages + 1) %}
+    {% if p == page %}
+      <span class="page current">{{ p }}</span>
+    {% else %}
+      <a class="page" href="/questions?page={{ p }}">{{ p }}</a>
+    {% endif %}
+  {% endfor %}
+</nav>
+{% endif %}
+{% endblock %}
